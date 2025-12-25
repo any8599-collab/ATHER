@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الأثر</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- المتغيرات والألوان --- */
+        :root {
+            --bg-dark: #1a0b2e;
+            --bg-card: #2d1b4e;
+            --accent-orange: #ff6b00;
+            --accent-light: #ff9f43;
+            --purple-border: #9b59b6;
+            --text-main: #ffffff;
+            --highlight: #f1c40f;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif; 
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            text-align: center;
+            overflow-x: hidden;
+            font-size: 24px;
+        }
+
+        h1 { font-size: 3.5em; margin: 20px 0; font-family: 'Tajawal', sans-serif; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        h2 { font-size: 2.8em; margin: 20px 0; color: var(--accent-orange); }
+        h3 { font-size: 2.2em; }
+        p, label, span, div { line-height: 1.6; }
+
+        header {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 5px solid var(--accent-orange);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav-links a { 
+            color: white; text-decoration: none; margin: 0 15px; 
+            font-weight: 900; cursor: pointer; font-size: 20px; 
+        }
+        .header-logo img { height: 65px; border-radius: 10px; }
+
+        .page { display: none; min-height: 85vh; flex-direction: column; align-items: center; justify-content: center; padding: 20px; position: relative; }
+        .active { display: flex; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- الصفحة الرئيسية (تعديلات الترحيب) --- */
+        #home { overflow: hidden; }
+        
+        .circles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: -1; padding: 0; margin: 0; }
+        .circles li { position: absolute; display: block; list-style: none; width: 20px; height: 20px; background: rgba(255, 255, 255, 0.1); animation: animate 25s linear infinite; bottom: -150px; border-radius: 20%; }
+        .circles li:nth-child(1) { left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+        .circles li:nth-child(2) { left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .circles li:nth-child(3) { left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+        .circles li:nth-child(4) { left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+        .circles li:nth-child(5) { left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+        .circles li:nth-child(6) { left: 75%; width: 110px; height: 110px; animation-delay: 3s; }
+        .circles li:nth-child(7) { left: 35%; width: 150px; height: 150px; animation-delay: 7s; }
+        @keyframes animate { 
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; } 
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; } 
+        }
+
+        .welcome-title { font-size: 4em; color: var(--accent-orange); font-weight: 900; margin-bottom: 10px; z-index: 2; text-shadow: 3px 3px 0 #4a148c; }
+        
+        /* تعديل ستايل النص الترحيبي (بدون خلفية + تقليل الفراغات) */
+        .welcome-text { 
+            font-size: 1.6em; font-weight: bold; 
+            line-height: 1.4; /* تقليل التباعد بين الأسطر */
+            max-width: 900px; margin: 10px auto; 
+            color: #ffffff; 
+            z-index: 2;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.9); /* ظل للنص لضمان الوضوح */
+        }
+
+        .pulse-btn { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.7); } 70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(255, 107, 0, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 107, 0, 0); } }
+
+        .footer-text { margin-top: 50px; color: #aaa; font-size: 18px; z-index: 2; }
+
+        .btn {
+            background: var(--accent-orange); color: white; border: none; padding: 25px 60px; 
+            font-size: 28px; border-radius: 60px; cursor: pointer; margin: 20px; 
+            font-weight: 900; font-family: 'Tajawal'; box-shadow: 0 8px 0 #a04000; transition: 0.1s;
+        }
+        .btn:active { transform: translateY(8px); box-shadow: none; }
+        .btn-secondary { background: #8e44ad; box-shadow: 0 8px 0 #5b2c6f; }
+        .btn-secondary:active { transform: translateY(8px); box-shadow: none; }
+        .btn-danger { background: #c0392b; box-shadow: 0 8px 0 #922b21; }
+        .btn-danger:active { transform: translateY(8px); box-shadow: none; }
+
+        .card { 
+            background: var(--bg-card); padding: 40px; border-radius: 30px; 
+            width: 95%; max-width: 700px; border: 4px solid var(--purple-border);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.8); margin-bottom: 30px;
+        }
+        input, select { 
+            padding: 20px; margin: 15px; width: 90%; border-radius: 15px; 
+            border: 3px solid var(--purple-border); background: #150826; color: white; 
+            text-align: center; font-size: 24px; font-weight: bold; font-family: 'Cairo';
+        }
+        input:focus, select:focus { outline: none; border-color: var(--accent-orange); }
+
+        .grid-container { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 25px; width: 100%; max-width: 800px; margin-top: 30px; 
+        }
+        .cat-card {
+            background: var(--bg-card); border: 3px solid var(--purple-border); border-radius: 20px;
+            padding: 30px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 180px;
+        }
+        .cat-card:hover { border-color: var(--accent-orange); background: #3e2060; }
+        .cat-title { font-size: 32px; font-weight: 900; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); justify-content: center; align-items: center; z-index: 200; overflow-y: auto; }
+        .modal-content { 
+            background: var(--bg-card); padding: 50px; border-radius: 30px; width: 90%; max-width: 700px; 
+            position: relative; border: 5px solid var(--accent-orange); text-align: right; 
+        }
+        .close-btn { position: absolute; top: 15px; left: 25px; font-size: 40px; cursor: pointer; color: #c0392b; font-weight: bold; }
+
+        .timer-display { font-size: 90px; font-weight: 900; color: var(--accent-orange); margin: 20px 0; text-shadow: 0 0 20px rgba(255,107,0,0.6); }
+        
+        .secret-box {
+            background: black; padding: 50px; margin-top: 20px; border-radius: 25px;
+            filter: blur(30px); transition: 0.2s; cursor: pointer; user-select: none; border: 4px dashed var(--accent-orange);
+        }
+        .secret-box:active { filter: blur(0); }
+
+        .pass-device-container {
+            background: var(--accent-orange); padding: 60px; border-radius: 40px; width: 90%; max-width: 600px;
+            color: white; box-shadow: 0 0 60px rgba(255, 107, 0, 0.5); border: 5px solid white;
+        }
+
+        .voting-question-box { background: rgba(0,0,0,0.3); padding: 40px; border-radius: 25px; margin: 30px 0; border: 2px solid rgba(255,255,255,0.1); }
+        .voting-label { font-size: 1.6em; color: var(--highlight); margin-bottom: 20px; display: block; font-weight: 900; }
+
+        .score-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 26px; }
+        .score-table th { background: var(--accent-orange); color: white; padding: 20px; font-weight: 900; border-radius: 10px 10px 0 0; }
+        .score-table td { border-bottom: 2px solid #555; padding: 20px; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-logo">
+            <img src="logo.png" alt="شعار الأثر" onerror="this.style.display='none'">
+            <span style="color:var(--accent-orange); font-size:30px; font-weight:900; vertical-align:middle; margin-right:15px;">الأثـر</span>
+        </div>
+        <nav class="nav-links">
+            <a onclick="showPage('home')">الرئيسية</a>
+            <a onclick="showPage('categories')">الفئات</a>
+            <a onclick="openModal('teamModal')">فريق العمل</a>
+        </nav>
+        <div style="font-size:35px; cursor:pointer; color:var(--accent-orange); font-weight:bold;" onclick="openModal('rulesModal')">؟</div>
+    </header>
+
+    <div id="home" class="page active">
+        <ul class="circles"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+
+        <img src="logo.png" alt="شعار اللعبة" style="width: 280px; border-radius: 50px; box-shadow: 0 15px 50px rgba(0,0,0,0.6); margin-bottom: 20px; z-index: 2;">
+        
+        <div class="welcome-title">مرحباً بكم في الأثر!</div>
+        
+        <div class="welcome-text">
+            استعدوا لتجربة مليئة بالمرح، التفكير، والضحك مع الأصدقاء.
+            <br>
+            كل جولة جديدة، وكل لحظة فيها مفاجأة…
+            <br>
+            <strong style="color:var(--accent-orange);">هل أنت جاهز لتترك بصمتك؟</strong>
+        </div>
+
+        <button class="btn pulse-btn" style="z-index: 2;" onclick="showPage('categories')">ابــدأ اللـعـب</button>
+        
+        <div class="footer-text">صنع بحب ❤️ بواسطة فريق الأثر</div>
+    </div>
+
+    <div id="categories" class="page">
+        <h2>اختر الفئة</h2>
+        <div class="grid-container">
+            <div class="cat-card" onclick="selectCategory('animals')"><span class="cat-title">حيوانات</span></div>
+            <div class="cat-card" onclick="selectCategory('jobs')"><span class="cat-title">وظائف</span></div>
+            <div class="cat-card" onclick="selectCategory('objects')"><span class="cat-title">جمادات</span></div>
+            <div class="cat-card" onclick="selectCategory('places')"><span class="cat-title">أماكن</span></div>
+            <div class="cat-card" onclick="selectCategory('food')"><span class="cat-title">أكلات</span></div>
+            <div class="cat-card" onclick="selectCategory('random')"><span class="cat-title">عشوائي</span></div>
+        </div>
+        <button class="btn btn-secondary" onclick="showPage('home')">عودة</button>
+    </div>
+
+    <div id="setup" class="page">
+        <div class="card">
+            <h2>إعدادات الجولة</h2>
+            <label style="font-size: 26px;">المستوى:</label>
+            <select id="levelSelect">
+                <option value="1">مستوى 1 (سهل: بدون مضلل)</option>
+                <option value="2">مستوى 2 (متوسط: بدون مضلل)</option>
+                <option value="3">مستوى 3 (صعب: بوجود المضلل)</option>
+            </select>
+            <label style="font-size: 26px;">عدد الجولات:</label>
+            <input type="number" id="roundsCount" value="3" min="2" max="20">
+            <label style="font-size: 26px;">وقت النقاش (للجولة الواحدة):</label>
+            <select id="discussionTime">
+                <option value="30">30 ثانية</option>
+                <option value="45">45 ثانية</option>
+                <option value="60">دقيقة كاملة</option>
+            </select>
+            <label style="font-size: 26px;">عدد اللاعبين:</label>
+            <select id="playerCount" onchange="generateInputs()">
+                <option value="0">-- اختر --</option>
+                <option value="4">4 لاعبين</option>
+                <option value="5">5 لاعبين</option>
+                <option value="6">6 لاعبين</option>
+                <option value="7">7 لاعبين</option>
+                <option value="8">8 لاعبين</option>
+            </select>
+            <div id="namesArea" style="max-height: 250px; overflow-y: auto; margin-top:20px;"></div>
+            <button id="startBtn" class="btn" style="display:none;" onclick="startGameLogic()">توزيع الأدوار</button>
+        </div>
+    </div>
+
+    <div id="reveal" class="page">
+        <div class="card">
+            <h2 id="revealPlayerName">اسم اللاعب</h2>
+            <p style="font-size: 26px;">خذ الجهاز واضغط باستمرار للكشف</p>
+            <div class="secret-box" onmousedown="" ontouchstart="">
+                <h3 id="revealRoleTitle" style="color:white; margin:0; font-size:3em;">???</h3>
+                <p id="revealWord" style="font-size: 45px; color: var(--highlight); margin: 25px 0; font-weight:900;">XXXX</p>
+                <p id="revealExtra" style="font-size: 24px; color: #ccc; font-weight:bold;"></p>
+            </div>
+            <p style="font-size:20px; color:#aaa; margin-top:20px;">بمجرد رفع إصبعك تختفي المعلومات</p>
+            <br>
+            <button class="btn" onclick="nextRevealPlayer()">التالي</button>
+        </div>
+    </div>
+
+    <div id="gameplay" class="page">
+        <div class="card">
+            <h2 id="roundDisplay">الجولة 1</h2>
+            <div id="phaseTitle" style="color:#ccc; font-weight:bold; font-size: 30px;">مرحلة التلميح</div>
+            <div class="timer-display" id="mainTimer">00:30</div>
+            <p id="timerInstruction" style="font-size: 30px;">الدور عند: <span id="currentPlayerTurn" style="color:var(--highlight); font-weight:900;">-</span></p>
+            <button id="actionBtn" class="btn" onclick="nextTurnAction()">انتهيت</button>
+            <button id="endDiscussBtn" class="btn btn-danger" style="display:none;" onclick="endDiscussionEarly()">إنهاء النقاش</button>
+        </div>
+    </div>
+
+    <div id="passDevicePage" class="page">
+        <div class="pass-device-container">
+            <h2 style="color:white; font-size: 3.5em; text-shadow:none;">قف ! ✋</h2>
+            <p style="font-size: 28px; margin: 30px 0;">الرجاء تسليم الجهاز إلى اللاعب:</p>
+            <h1 id="nextPlayerNameDisplay" style="color: #2d1b4e; background: white; padding: 20px; border-radius: 20px;">-</h1>
+            <button class="btn btn-secondary" style="margin-top: 40px; background: #2d1b4e;" onclick="startNextVoterTurn()">أنا هو اللاعب، ابدأ</button>
+        </div>
+    </div>
+
+    <div id="voting" class="page">
+        <div class="card">
+            <h2>وقت التصويت</h2>
+            <h3 id="votingPlayerName" style="color:white; font-size: 36px;">اسم المصوت</h3>
+            <div id="votingQuestionContainer" class="voting-question-box">
+                <label id="votingQuestionLabel" class="voting-label">السؤال</label>
+                <select id="votingSelectOptions">
+                    </select>
+            </div>
+            <button class="btn" onclick="submitSingleVote()">تصويت / التالي</button>
+        </div>
+    </div>
+
+    <div id="detectiveGuess" class="page">
+        <div class="card">
+            <h2 style="color:var(--highlight)">يا كاشف!</h2>
+            <p style="font-size: 26px;">انتهى التصويت. فرصتك الأخيرة.</p>
+            <p style="font-weight:bold; font-size: 32px;">ما هي كلمة الناشر؟</p>
+            <div id="wordChoices" style="display:flex; flex-direction:column; gap:20px; margin-top:30px;"></div>
+        </div>
+    </div>
+
+    <div id="results" class="page">
+        <div class="card">
+            <h1>النتائج النهائية</h1>
+            <div style="background:rgba(0,0,0,0.3); padding:25px; border-radius:25px; margin-bottom:25px; border: 2px solid rgba(255,255,255,0.1);">
+                <p style="font-size: 26px;">كلمة الناشر: <strong id="resSecretWord" style="color:var(--highlight); font-size:1.3em;">-</strong></p>
+                <p style="font-size: 26px;">كلمة الجميع: <strong id="resCommonWord" style="color:white; font-size:1.3em;">-</strong></p>
+            </div>
+            <table class="score-table">
+                <thead>
+                    <tr>
+                        <th>اللاعب</th>
+                        <th>الدور</th>
+                        <th>النقاط</th>
+                    </tr>
+                </thead>
+                <tbody id="scoreBoardBody"></tbody>
+            </table>
+            <button class="btn" onclick="showPage('categories')">لعب مرة أخرى</button>
+        </div>
+    </div>
+
+    <div id="teamModal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <span class="close-btn" onclick="closeModal('teamModal')">X</span>
+            <h2>فريق العمل</h2>
+            <div style="font-size: 24px; line-height: 2; color: #ddd; white-space: pre-line; font-weight: bold;">
+                تم تطوير هذه اللعبة من قبل فريق الأثر، مجموعة طلاب من المرحلة الثانوية، حرصوا على تقديم لعبة تجمع بين الذكاء وروح المرح، وتشجع اللاعبين على التفكير بطرق بسيطة لكنها مليئة بالمفاجآت.
+                
+                نؤمن أن الألعاب ليست للتسلية فقط، بل مساحة تكشف أسلوبنا في الوصف، تحليل الآخرين، وحتى كيف نحاول نخفي الحقيقة بابتسامة.
+                
+                <strong style="color:var(--highlight); font-size:1.2em;">الأثر… لعبة خفيفة، لكنها ما تمر بسهولة.</strong>
+            </div>
+        </div>
+    </div>
+
+    <div id="rulesModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('rulesModal')">X</span>
+            <h2 style="text-align: center;">قوانين اللعبة</h2>
+            <h4 style="color:var(--highlight); font-size: 28px;">فكرة اللعبة:</h4>
+            <p style="font-size:22px;">لعبة جماعية تعتمد على التخمين والخداع. كل اللاعبين يحصلون على نفس الكلمة ما عدا واحد منهم اسمه الناشر يكون عنده كلمة مختلفة لكنها قريبة جدًا. الهدف إن الناشر يوصل كلمته للكاشف بدون ما أحد يكتشفه.</p>
+            <h4 style="color:var(--highlight); font-size: 28px;">الأدوار:</h4>
+            <ul style="font-size:22px; list-style:none; padding:0;">
+                <li style="margin-bottom:15px;"><strong>الناشر:</strong> يملك كلمة مختلفة. شريكه الكاشف.</li>
+                <li style="margin-bottom:15px;"><strong>الكاشف:</strong> يحاول معرفة كلمة الناشر.</li>
+                <li style="margin-bottom:15px;"><strong>المضلل:</strong> (مستوى 3) يخدع اللاعبين ويدعي أنه الناشر.</li>
+                <li style="margin-bottom:15px;"><strong>الراصد:</strong> لاعب عادي يحاول كشف الناشر.</li>
+            </ul>
+            <h4 style="color:var(--highlight); font-size: 28px;">كيف تنحسب النقاط؟</h4>
+            <ul style="font-size:22px; padding-right:25px;">
+                <li>الكاشف عرف كلمة الناشر؟ (+1 كاشف، +1 ناشر)</li>
+                <li>المضلل أخذ تصويت أنه الناشر؟ (+2 للمضلل عن كل صوت)</li>
+                <li>الراصد خمن الناشر صح؟ (+1 للراصد)</li>
+            </ul>
+        </div>
+    </div>
+
+
+    <script>
+        const wordsDB = {
+            animals: [{c:'أسد', s:'نمر'}, {c:'فهد', s:'نمر'}, {c:'قطة', s:'هرّة'}, {c:'صقر', s:'نسر'}, {c:'حصان', s:'حمار وحشي'}, {c:'خروف', s:'ماعز'}],
+            jobs: [{c:'طبيب', s:'ممرض'}, {c:'شرطي', s:'حارس أمن'}, {c:'طيار', s:'مضيف'}, {c:'معلم', s:'مدرب'}, {c:'رسام', s:'خطاط'}],
+            objects: [{c:'قلم', s:'ريشة'}, {c:'جوال', s:'ايباد'}, {c:'لابتوب', s:'كمبيوتر'}, {c:'باب', s:'شباك'}, {c:'كرسي', s:'كنبة'}],
+            places: [{c:'مدرسة', s:'جامعة'}, {c:'فندق', s:'شقة مفروشة'}, {c:'بحر', s:'مسبح'}, {c:'حديقة', s:'غابة'}, {c:'مطعم', s:'بوفيه'}],
+            food: [{c:'برجر', s:'شاورما'}, {c:'بيتزا', s:'فطيرة'}, {c:'تفاح', s:'كمثرى'}, {c:'رز', s:'مكرونة'}, {c:'قهوة', s:'شاي'}]
+        };
+
+        let gameState = {
+            players: [], category: '', pair: {}, settings: { rounds: 3, level: 1, baseTime: 30 },
+            currentRound: 1, currentPlayerIndex: 0, timer: null, currentTime: 0, votingVoterIndex: 0, votingStep: 0 
+        };
+
+        function showPage(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        
+        function selectCategory(cat) { gameState.category = cat; showPage('setup'); }
+
+        function generateInputs() {
+            const count = document.getElementById('playerCount').value;
+            const container = document.getElementById('namesArea');
+            container.innerHTML = '';
+            if (count > 0) {
+                for(let i=1; i<=count; i++) container.innerHTML += `<input type="text" id="p${i}" placeholder="اسم اللاعب ${i}"><br>`;
+                document.getElementById('startBtn').style.display = 'inline-block';
+            }
+        }
+
+        function startGameLogic() {
+            const count = parseInt(document.getElementById('playerCount').value);
+            gameState.settings.level = parseInt(document.getElementById('levelSelect').value);
+            gameState.settings.rounds = parseInt(document.getElementById('roundsCount').value);
+            gameState.settings.baseTime = parseInt(document.getElementById('discussionTime').value);
+            
+            gameState.players = [];
+            for(let i=1; i<=count; i++) {
+                let name = document.getElementById(`p${i}`).value || `لاعب ${i}`;
+                gameState.players.push({ id: i, name: name, score: 0, role: '', votes: {} });
+            }
+
+            let cat = gameState.category === 'random' ? Object.keys(wordsDB)[Math.floor(Math.random()*Object.keys(wordsDB).length)] : gameState.category;
+            if(gameState.category === 'random') gameState.category = cat; 
+
+            let pair = wordsDB[cat][Math.floor(Math.random() * wordsDB[cat].length)];
+            gameState.pair = pair;
+
+            let roles = ['nasher', 'kashef'];
+            if(gameState.settings.level === 3) roles.push('mudallil');
+            while(roles.length < count) roles.push('rasid');
+            roles.sort(() => Math.random() - 0.5);
+
+            gameState.players.forEach((p, i) => p.role = roles[i]);
+
+            // --- التعديل: تقليل احتمالية أن يكون الكاشف هو اللاعب الأول ---
+            if (gameState.players[0].role === 'kashef') {
+                // بنسبة 85%، بدل دور الكاشف (اللاعب الأول) مع أي لاعب آخر عشوائي
+                if (Math.random() > 0.15) {
+                    let otherIndices = gameState.players.map((p, i) => i).filter(i => i !== 0 && gameState.players[i].role !== 'kashef');
+                    if (otherIndices.length > 0) {
+                        let swapIdx = otherIndices[Math.floor(Math.random() * otherIndices.length)];
+                        let temp = gameState.players[0].role;
+                        gameState.players[0].role = gameState.players[swapIdx].role;
+                        gameState.players[swapIdx].role = temp;
+                    }
+                }
+            }
+            // -------------------------------------------------------------
+
+            gameState.currentPlayerIndex = 0;
+            showPage('reveal');
+            setupRevealScreen();
+        }
+
+        function setupRevealScreen() {
+            const p = gameState.players[gameState.currentPlayerIndex];
+            document.getElementById('revealPlayerName').innerText = p.name;
+            const titleEl = document.getElementById('revealRoleTitle');
+            const wordEl = document.getElementById('revealWord');
+            const extraEl = document.getElementById('revealExtra');
+
+            let roleText = "", wordText = "", extraText = "";
+            const nasher = gameState.players.find(x => x.role === 'nasher');
+            const kashef = gameState.players.find(x => x.role === 'kashef');
+
+            if(p.role === 'nasher') {
+                roleText = "أنت الناشر"; wordText = gameState.pair.s; extraText = `مهمتك: التلميح للكاشف (${kashef.name})`;
+            } else if (p.role === 'kashef') {
+                roleText = "أنت الكاشف"; wordText = "(بدون كلمة)";
+                if(gameState.settings.level === 1) extraText = `الناشر هو: ${nasher.name}`;
+                else extraText = "ابحث عن الناشر! (لا تعرفه)";
+            } else if (p.role === 'mudallil') {
+                roleText = "أنت المضلل"; wordText = gameState.pair.c; extraText = "اخدعهم بأنك الناشر!";
+            } else {
+                roleText = "أنت الراصد"; wordText = gameState.pair.c; extraText = "اكتشف الناشر والكاشف";
+            }
+
+            titleEl.innerText = roleText; wordEl.innerText = wordText; extraEl.innerText = extraText;
+        }
+
+        function nextRevealPlayer() {
+            gameState.currentPlayerIndex++;
+            if(gameState.currentPlayerIndex < gameState.players.length) setupRevealScreen();
+            else { gameState.currentRound = 1; gameState.currentPlayerIndex = 0; startRoundPhase('hint'); }
+        }
+
+        function startRoundPhase(phase) {
+            showPage('gameplay');
+            const title = document.getElementById('phaseTitle');
+            const playerTurn = document.getElementById('currentPlayerTurn');
+            const btn = document.getElementById('actionBtn');
+            const endBtn = document.getElementById('endDiscussBtn');
+
+            document.getElementById('roundDisplay').innerText = `الجولة ${gameState.currentRound} من ${gameState.settings.rounds}`;
+
+            if(phase === 'hint') {
+                title.innerText = "مرحلة التلميح"; playerTurn.innerText = gameState.players[gameState.currentPlayerIndex].name;
+                btn.style.display = "inline-block"; endBtn.style.display = "none";
+                startTimer(30, () => nextTurnAction());
+            } else {
+                title.innerText = "مرحلة النقاش الحر"; playerTurn.innerText = "الجميع";
+                btn.style.display = "none"; endBtn.style.display = "inline-block";
+                startTimer(gameState.settings.baseTime, () => endDiscussionEarly());
+            }
+        }
+
+        function startTimer(seconds, callback) {
+            clearInterval(gameState.timer); gameState.currentTime = seconds;
+            document.getElementById('mainTimer').innerText = formatTime(seconds);
+            gameState.timer = setInterval(() => {
+                gameState.currentTime--; document.getElementById('mainTimer').innerText = formatTime(gameState.currentTime);
+                if(gameState.currentTime <= 0) { clearInterval(gameState.timer); callback(); }
+            }, 1000);
+        }
+
+        function formatTime(s) { return `00:${s < 10 ? '0'+s : s}`; }
+
+        function nextTurnAction() {
+            gameState.currentPlayerIndex++;
+            if(gameState.currentPlayerIndex < gameState.players.length) startRoundPhase('hint');
+            else startRoundPhase('discuss');
+        }
+
+        function endDiscussionEarly() {
+            clearInterval(gameState.timer);
+            if(gameState.currentRound < gameState.settings.rounds) { gameState.currentRound++; gameState.currentPlayerIndex = 0; startRoundPhase('hint'); }
+            else setupVoting();
+        }
+
+        function setupVoting() {
+            gameState.votingVoterIndex = 0; gameState.votingStep = 0; 
+            showPassDevice(gameState.players[0].name);
+        }
+
+        function showPassDevice(name) { showPage('passDevicePage'); document.getElementById('nextPlayerNameDisplay').innerText = name; }
+        function startNextVoterTurn() { showPage('voting'); updateVotingUI(); }
+
+        function updateVotingUI() {
+            const voter = gameState.players[gameState.votingVoterIndex];
+            document.getElementById('votingPlayerName').innerText = voter.name;
+            const label = document.getElementById('votingQuestionLabel');
+            const select = document.getElementById('votingSelectOptions');
+            select.innerHTML = '<option value="-1">-- اختر --</option>';
+
+            gameState.players.forEach(p => { if(p.id !== voter.id) select.innerHTML += `<option value="${p.id}">${p.name}</option>`; });
+
+            if (gameState.votingStep === 0) label.innerText = "1. من تتوقع أنه الناشر؟";
+            else if (gameState.votingStep === 1) label.innerText = "2. من تتوقع أنه الكاشف؟";
+            else if (gameState.votingStep === 2) label.innerText = "3. من تتوقع أنه المضلل؟";
+        }
+
+        function submitSingleVote() {
+            const voter = gameState.players[gameState.votingVoterIndex];
+            const choiceId = parseInt(document.getElementById('votingSelectOptions').value);
+
+            if (choiceId === -1) { alert("الرجاء اختيار لاعب!"); return; }
+
+            if (!voter.tempVotes) voter.tempVotes = {};
+            if (gameState.votingStep === 0) voter.tempVotes.nasher = choiceId;
+            else if (gameState.votingStep === 1) voter.tempVotes.kashef = choiceId;
+            else if (gameState.votingStep === 2) voter.tempVotes.mudallil = choiceId;
+
+            let maxSteps = (gameState.settings.level === 3) ? 2 : 1; 
+
+            if (gameState.votingStep < maxSteps) { gameState.votingStep++; updateVotingUI(); } 
+            else {
+                voter.votes = { ...voter.tempVotes };
+                gameState.votingVoterIndex++; gameState.votingStep = 0;
+                if (gameState.votingVoterIndex < gameState.players.length) showPassDevice(gameState.players[gameState.votingVoterIndex].name);
+                else setupDetectiveGuess();
+            }
+        }
+
+        function setupDetectiveGuess() {
+            showPage('detectiveGuess');
+            const container = document.getElementById('wordChoices'); container.innerHTML = '';
+            
+            let choices = [gameState.pair.s];
+            if (!choices.includes(gameState.pair.c)) choices.push(gameState.pair.c);
+            
+            let categoryList = wordsDB[gameState.category];
+            let shuffledCat = [...categoryList].sort(() => 0.5 - Math.random());
+            
+            for (let item of shuffledCat) {
+                if (item.s !== gameState.pair.s && item.s !== gameState.pair.c && choices.length < 5) choices.push(item.s); 
+            }
+            choices.sort(() => Math.random() - 0.5);
+            choices.forEach(word => container.innerHTML += `<button class="btn btn-secondary" onclick="finalizeGame('${word}')">${word}</button>`);
+        }
+
+        function finalizeGame(detectiveChoice) {
+            const correctWord = gameState.pair.s;
+            const kashefObj = gameState.players.find(p => p.role === 'kashef');
+            const nasherObj = gameState.players.find(p => p.role === 'nasher');
+            const mudallilObj = gameState.players.find(p => p.role === 'mudallil');
+
+            if(detectiveChoice === correctWord) { kashefObj.score += 1; nasherObj.score += 1; }
+
+            gameState.players.forEach(voter => {
+                if(voter.role === 'rasid' || voter.role === 'mudallil') {
+                    if(gameState.players.find(p => p.id === voter.votes.nasher)?.role === 'nasher') voter.score += 1;
+                    if(gameState.players.find(p => p.id === voter.votes.kashef)?.role === 'kashef') voter.score += 1;
+                    if(gameState.settings.level === 3) { if(gameState.players.find(p => p.id === voter.votes.mudallil)?.role === 'mudallil') voter.score += 1; }
+                }
+                if(gameState.settings.level === 3 && mudallilObj) { if(voter.votes.nasher === mudallilObj.id) mudallilObj.score += 2; }
+            });
+
+            showResults();
+        }
+
+        function showResults() {
+            showPage('results');
+            document.getElementById('resSecretWord').innerText = gameState.pair.s;
+            document.getElementById('resCommonWord').innerText = gameState.pair.c;
+            const tbody = document.getElementById('scoreBoardBody'); tbody.innerHTML = '';
+            gameState.players.sort((a,b) => b.score - a.score);
+            gameState.players.forEach(p => {
+                let roleName = '';
+                if(p.role === 'nasher') roleName = 'الناشر';
+                else if(p.role === 'kashef') roleName = 'الكاشف';
+                else if(p.role === 'mudallil') roleName = 'المضلل';
+                else roleName = 'الراصد';
+                tbody.innerHTML += `<tr><td>${p.name}</td><td>${roleName}</td><td style="font-size:1.4em;">${p.score}</td></tr>`;
+            });
+        }
+    </script>
+</body>
+</html>
